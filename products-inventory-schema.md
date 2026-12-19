@@ -161,9 +161,24 @@ Barcode Types:
 Unique:
 - business_id + barcode
 
+
 One product variant can have multiple barcodes.
 
-Only one primary barcode should be allowed per variant.
+Each barcode must be unique within its business.
+
+Each product variant can have only one primary barcode.
+
+Database enforcement:
+- Add a generated nullable column named primary_variant_id.
+- When is_primary = TRUE, primary_variant_id stores product_variant_id.
+- When is_primary = FALSE, primary_variant_id stores NULL.
+- Add a UNIQUE constraint on business_id + primary_variant_id.
+- This permits multiple non-primary barcodes while preventing duplicate primary barcodes for one variant.
+
+Application validation:
+- When a primary barcode is assigned, any previous primary barcode for that variant must be safely replaced.
+- A barcode must belong to a variant in the same business.
+- Barcode values must be normalized before duplicate checking.
 
 ## 8. Warehouses
 
