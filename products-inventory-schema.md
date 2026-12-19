@@ -114,6 +114,7 @@ Table: product_variants
 | reorder_level | DECIMAL(18,3) | Default 0 |
 | is_active | BOOLEAN | Default TRUE |
 | is_default | BOOLEAN | Default FALSE |
+| default_product_id | BIGINT UNSIGNED | Generated, nullable |
 | created_at | DATETIME | Nullable |
 | updated_at | DATETIME | Nullable |
 
@@ -150,6 +151,7 @@ Table: product_barcodes
 | barcode | VARCHAR(100) | Required |
 | barcode_type | VARCHAR(30) | Required |
 | is_primary | BOOLEAN | Default FALSE |
+| primary_variant_id | BIGINT UNSIGNED | Generated, nullable |
 | created_at | DATETIME | Nullable |
 | updated_at | DATETIME | Nullable |
 
