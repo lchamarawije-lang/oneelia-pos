@@ -68,6 +68,8 @@ Tables:
 8. role_permissions
 9. platform_admins
 10. audit_logs
+11. business_settings
+12. branch_settings
 
 Objectives:
 
@@ -204,15 +206,13 @@ Objectives:
 
 Planned tables:
 
-1. business_settings
-2. branch_settings
-3. business_types
-4. tax_rates
-5. discounts
-6. notifications
-7. system_settings
-8. offline_sync_logs
-9. backup_logs
+1. business_types
+2. tax_rates
+3. discounts
+4. notifications
+5. system_settings
+6. offline_sync_logs
+7. backup_logs
 
 Objectives:
 
