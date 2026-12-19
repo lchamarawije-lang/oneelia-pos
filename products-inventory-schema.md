@@ -270,14 +270,77 @@ Stock movement records must be immutable.
 
 ## 12. Tenant Isolation and Security
 
-Every business-owned record must be associated with the correct business_id.
+
+## 12. Tenant Isolation and Security
+
+ONEELIA POS is a multi-tenant SaaS platform.
+
+Every business-owned record must belong to exactly one business.
+
+### 12.1 Composite Unique Keys
+
+The following tables must have a UNIQUE constraint on:
+
+- business_id + id
+
+Tables:
+- categories
+- brands
+- units
+- products
+- product_variants
+- product_barcodes
+- warehouses
+- inventory_balances
+- stock_movements
+
+### 12.2 Composite Foreign Keys
+
+Relationships between business-owned records must validate both business_id and the referenced record ID.
+
+Required relationships:
+
+- products → categories
+- products → brands
+- product_variants → products
+- product_variants → units
+- product_barcodes → product_variants
+- warehouses → branches
+- inventory_balances → warehouses
+- inventory_balances → product_variants
+- stock_movements → warehouses
+- stock_movements → product_variants
+
+For each relationship, use a composite foreign key containing:
+- business_id
+- referenced record ID
+
+The referenced table must have a matching composite UNIQUE key.
+
+### 12.3 Application Security
 
 The application must:
+
 - Verify authenticated user membership.
 - Verify branch access.
 - Never trust business_id supplied by the browser.
+- Obtain the active business from the authenticated user's authorized membership.
 - Validate ownership before every create, update or delete.
-- Use composite foreign keys where necessary to prevent cross-business relationships.
+- Prevent users from accessing another business's data.
+- Apply tenant filtering to all business-related queries.
+
+### 12.4 Deletion Rules
+
+- Financial and stock history must not be deleted through normal application operations.
+- Use RESTRICT for important inventory relationships.
+- Use soft deletion for records where appropriate.
+- Do not allow deleting a business-owned parent record while dependent records exist.
+
+### 12.5 Database Security
+
+Database constraints and application authorization must work together.
+
+Application-level checks alone are not sufficient for tenant isolation.
 
 ## 13. Inventory Processing Rules
 
