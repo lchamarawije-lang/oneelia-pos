@@ -123,9 +123,20 @@ Unique:
 
 A product must have at least one variant.
 
-For products without options, the system automatically creates a Default Variant.
+For products without options, the application automatically creates one Default Variant.
 
 The Default Variant is a normal product variant and supports SKU, barcode, pricing and stock.
+
+Each product can have only one Default Variant.
+
+Database enforcement:
+- Use a generated nullable column named default_product_id.
+- When is_default = TRUE, default_product_id stores product_id.
+- When is_default = FALSE, default_product_id stores NULL.
+- Add a UNIQUE constraint on business_id + default_product_id.
+- This allows multiple non-default variants while preventing multiple default variants for the same product.
+
+The application must also ensure that every product has at least one variant.
 
 ## 7. Product Barcodes
 
