@@ -137,6 +137,16 @@ Database enforcement:
 - Add a UNIQUE constraint on business_id + default_product_id.
 - This allows multiple non-default variants while preventing multiple default variants for the same product.
 
+Generated column definition:
+
+default_product_id:
+CASE WHEN is_default = TRUE THEN product_id ELSE NULL END
+
+Unique index:
+business_id + default_product_id
+
+This ensures only one Default Variant per product.
+
 The application must also ensure that every product has at least one variant.
 
 ## 7. Product Barcodes
@@ -176,6 +186,16 @@ Database enforcement:
 - When is_primary = FALSE, primary_variant_id stores NULL.
 - Add a UNIQUE constraint on business_id + primary_variant_id.
 - This permits multiple non-primary barcodes while preventing duplicate primary barcodes for one variant.
+
+Generated column definition:
+
+primary_variant_id:
+CASE WHEN is_primary = TRUE THEN product_variant_id ELSE NULL END
+
+Unique index:
+business_id + primary_variant_id
+
+This ensures only one Primary Barcode per product variant.
 
 Application validation:
 - When a primary barcode is assigned, any previous primary barcode for that variant must be safely replaced.
