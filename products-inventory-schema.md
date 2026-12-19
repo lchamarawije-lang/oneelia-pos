@@ -113,6 +113,7 @@ Table: product_variants
 | selling_price | DECIMAL(18,2) | Default 0 |
 | reorder_level | DECIMAL(18,3) | Default 0 |
 | is_active | BOOLEAN | Default TRUE |
+| is_default | BOOLEAN | Default FALSE |
 | created_at | DATETIME | Nullable |
 | updated_at | DATETIME | Nullable |
 
