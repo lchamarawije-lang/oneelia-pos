@@ -344,11 +344,71 @@ Application-level checks alone are not sufficient for tenant isolation.
 
 ## 13. Inventory Processing Rules
 
-- Every stock change must create a stock movement record.
-- Inventory balance updates and movement inserts must happen in one database transaction.
-- Failed operations must roll back completely.
-- Historical stock movements must not be edited or deleted through normal application operations.
-- Stock transfers must record an outgoing movement and an incoming movement.
+- 
+## 13. Inventory Processing Rules
+
+### 13.1 Stock Balance
+
+The inventory_balances table stores the current stock quantity for each product variant in each warehouse.
+
+Unique constraint:
+- business_id + warehouse_id + product_variant_id
+
+### 13.2 Stock Movement Ledger
+
+The stock_movements table stores every inventory change permanently.
+
+Movement rules:
+- Positive quantity increases stock.
+- Negative quantity decreases stock.
+- Zero quantity movements are not allowed.
+- Every stock change must create a corresponding stock movement record.
+
+### 13.3 Atomic Stock Processing
+
+All stock operations must run inside a database transaction.
+
+The transaction must:
+1. Validate the business and warehouse.
+2. Validate the product variant.
+3. Lock the relevant inventory balance row.
+4. Calculate the new stock quantity.
+5. Prevent negative stock when the business setting does not allow it.
+6. Insert the stock movement.
+7. Update the inventory balance.
+8. Commit the transaction.
+
+If any operation fails, the entire transaction must roll back.
+
+### 13.4 Stock History Protection
+
+- Stock movement records must not be edited or deleted through normal application operations.
+- Corrections must be recorded using a new adjustment movement.
+- Each movement must retain its reference information where applicable.
+- Inventory balance must be reconcilable against the stock movement ledger.
+
+### 13.5 Stock Transfers
+
+A stock transfer between warehouses must create two movements in one database transaction:
+
+- Transfer Out: negative quantity from the source warehouse.
+- Transfer In: positive quantity to the destination warehouse.
+
+Both movements must reference the same stock transfer document.
+
+### 13.6 Concurrency Protection
+
+The application must use database row locking when updating inventory balances.
+
+This prevents simultaneous sales or purchases from incorrectly changing stock quantities.
+
+### 13.7 Negative Stock Setting
+
+Each business must have a configurable setting:
+
+- allow_negative_stock = TRUE or FALSE
+
+If disabled, the system must reject transactions that would reduce stock below zero.
 
 ## 14. Future Extensions
 
